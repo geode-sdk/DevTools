@@ -309,9 +309,11 @@ void DevTools::drawHighlight(CCNode* node, HighlightMode mode) {
         return;
     }
 
-    auto anchor = ImVec2(
-        node->getAnchorPoint().x * (tmax.x - tmin.x) + tmin.x,
-        node->getAnchorPoint().y * (tmax.y - tmin.y) + tmin.y
+    auto realAnchor = node->convertToWorldSpace(node->isIgnoreAnchorPointForPosition() ? ccp(0, 0) : node->getAnchorPointInPoints());
+    ImVec2 anchor = toVec2(realAnchor);
+    anchor = ImVec2(
+        anchor.x / wsize.x * rect.GetWidth() + rect.Min.x,
+        anchor.y / wsize.y * rect.GetHeight() + rect.Min.y
     );
 
     switch (mode) {
