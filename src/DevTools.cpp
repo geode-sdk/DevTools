@@ -204,9 +204,9 @@ void DevTools::drawPages() {
 
         auto leftDock = ImGui::DockBuilderSplitNode(m_dockspaceID, ImGuiDir_Left, 0.3f, nullptr, &id);
 
-        auto topLeftDock = ImGui::DockBuilderSplitNode(leftDock, ImGuiDir_Up, 0.4f, nullptr, &leftDock);
+        auto topLeftDock = ImGui::DockBuilderSplitNode(leftDock, ImGuiDir_Up, 0.55f, nullptr, &leftDock);
 
-        auto bottomLeftTopHalfDock = ImGui::DockBuilderSplitNode(leftDock, ImGuiDir_Up, 0.6f, nullptr, &leftDock);
+        auto bottomLeftTopHalfDock = ImGui::DockBuilderSplitNode(leftDock, ImGuiDir_Up, 0.45f, nullptr, &leftDock);
 
         ImGui::DockBuilderDockWindow("###devtools/tree", topLeftDock);
         ImGui::DockBuilderDockWindow("###devtools/settings", topLeftDock);
@@ -372,7 +372,6 @@ void DevTools::sceneChanged() {
 
 bool DevTools::shouldUseGDWindow() const {
     return Mod::get()->getSettingValue<bool>("should-use-gd-window");
-
 }
 
 bool DevTools::usedAPI() {

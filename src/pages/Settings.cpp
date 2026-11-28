@@ -19,7 +19,9 @@ void DevTools::drawSettings() {
     ImGui::Dummy({0.f, 60.f});
 #endif
 
-    ImGui::Checkbox("GD in Window", &m_settings.GDInWindow);
+    if (ImGui::Checkbox("GD in Window", &m_settings.GDInWindow)) {
+        m_shouldRelayout = true;
+    }
     if (ImGui::IsItemHovered()) {
         ImGui::SetTooltip("Show GD inside a window when DevTools are open");
     }
