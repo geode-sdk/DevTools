@@ -72,9 +72,7 @@ protected:
     Settings m_settings;
     ImGuiID m_dockspaceID;
     ImFont* m_defaultFont  = nullptr;
-    ImFont* m_smallFont    = nullptr;
     ImFont* m_monoFont     = nullptr;
-    ImFont* m_boxFont      = nullptr;
     CCTexture2D* m_fontTexture = nullptr;
     Ref<CCNode> m_selectedNode;
     Ref<CCNode> m_draggedNode;

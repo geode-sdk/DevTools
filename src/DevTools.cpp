@@ -1,10 +1,7 @@
 #include <imgui_internal.h>
 #include "DevTools.hpp"
 #include "fonts/FeatherIcons.hpp"
-#include "fonts/OpenSans.hpp"
 #include "fonts/GeodeIcons.hpp"
-#include "fonts/RobotoMono.hpp"
-#include "fonts/SourceCodeProLight.hpp"
 #include "platform/platform.hpp"
 #include <Geode/loader/Log.hpp>
 #include <Geode/loader/Mod.hpp>
@@ -13,6 +10,7 @@
 #include <Geode/ui/OverlayManager.hpp>
 #include "ImGui.hpp"
 #include <imgui-cocos.hpp>
+#include <asp/fs.hpp>
 
 template<>
 struct matjson::Serialize<Settings> {
@@ -302,11 +300,14 @@ void DevTools::draw(GLRenderCtx* ctx) {
 
 void DevTools::setupFonts() {
     static const ImWchar icon_ranges[] = { FEATHER_MIN_FA, FEATHER_MAX_FA, 0 };
-    static const ImWchar box_ranges[]  = { BOX_DRAWING_MIN_FA, BOX_DRAWING_MAX_FA, 0 };
-    static const ImWchar* def_ranges   = ImGui::GetIO().Fonts->GetGlyphRangesDefault();
+    static const ImWchar* def_ranges = ImGui::GetIO().Fonts->GetGlyphRangesDefault();
 
-    static constexpr auto add_font = [](
-        void* font, size_t realSize, float size, const ImWchar* range
+    static auto featherIcons = utils::file::readBinary(Mod::get()->getResourcesDir() / "Font_FeatherIcons.ttf").unwrapOrDefault();
+    static auto openSans = utils::file::readBinary(Mod::get()->getResourcesDir() / "Font_OpenSans.ttf").unwrapOrDefault();
+    static auto robotoMono = utils::file::readBinary(Mod::get()->getResourcesDir() / "Font_RobotoMono.ttf").unwrapOrDefault();
+
+    const auto add_font = [&](
+        std::span<uint8_t> data, float size, const ImWchar* range
     ) {
         auto& io = ImGui::GetIO();
         // AddFontFromMemoryTTF assumes ownership of the passed data unless you configure it not to.
@@ -315,20 +316,18 @@ void DevTools::setupFonts() {
         ImFontConfig config;
         config.FontDataOwnedByAtlas = false;
         auto* result = io.Fonts->AddFontFromMemoryTTF(
-            font, realSize, size, &config, range
+            data.data(), data.size(), size, &config, range
         );
         config.MergeMode = true;
         io.Fonts->AddFontFromMemoryTTF(
-            Font_FeatherIcons, sizeof(Font_FeatherIcons), size - 4.f, &config, icon_ranges
+            featherIcons.data(), featherIcons.size(), size - 4.f, &config, icon_ranges
         );
         io.Fonts->Build();
         return result;
     };
 
-    m_defaultFont = add_font(Font_OpenSans, sizeof(Font_OpenSans), 18.f, def_ranges);
-    m_smallFont = add_font(Font_OpenSans, sizeof(Font_OpenSans), 10.f, def_ranges);
-    m_monoFont = add_font(Font_RobotoMono, sizeof(Font_RobotoMono), 18.f, def_ranges);
-    m_boxFont = add_font(Font_SourceCodeProLight, sizeof(Font_SourceCodeProLight), 23.f, box_ranges);
+    m_defaultFont = add_font(openSans, 18.f, def_ranges);
+    m_monoFont = add_font(robotoMono, 18.f, def_ranges);
 }
 
 void DevTools::setup() {

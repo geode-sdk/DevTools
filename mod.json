@@ -33,7 +33,7 @@
 		"open-bind": {
 			"type": "keybind",
 			"name": "DevTools Keybind",
-			"descriptions": "The keybind to open DevTools",
+			"description": "The keybind to open DevTools",
 			"default": {
 				"win": "F11",
 				"mac": ["F10", "F11"],
@@ -45,6 +45,9 @@
 	"resources": {
 		"sprites": [
 			"resources/*.png"
+		],
+		"files": [
+			"resources/*.ttf"
 		]
 	}
 }
