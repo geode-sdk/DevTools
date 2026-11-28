@@ -12,6 +12,7 @@
 #include <Geode/ui/BasedButtonSprite.hpp>
 #include <Geode/ui/OverlayManager.hpp>
 #include "ImGui.hpp"
+#include <imgui-cocos.hpp>
 
 template<>
 struct matjson::Serialize<Settings> {
@@ -95,7 +96,7 @@ bool DevTools::pausedGame() const {
 }
 
 bool DevTools::isSetup() const {
-    return m_setup;
+    return m_setup && ImGuiCocos::get().isInitialized();
 }
 
 bool DevTools::shouldOrderChildren() const {
@@ -203,9 +204,9 @@ void DevTools::drawPages() {
 
         auto leftDock = ImGui::DockBuilderSplitNode(m_dockspaceID, ImGuiDir_Left, 0.3f, nullptr, &id);
 
-        auto topLeftDock = ImGui::DockBuilderSplitNode(leftDock, ImGuiDir_Up, 0.4f, nullptr, &leftDock);
+        auto topLeftDock = ImGui::DockBuilderSplitNode(leftDock, ImGuiDir_Up, 0.55f, nullptr, &leftDock);
 
-        auto bottomLeftTopHalfDock = ImGui::DockBuilderSplitNode(leftDock, ImGuiDir_Up, 0.6f, nullptr, &leftDock);
+        auto bottomLeftTopHalfDock = ImGui::DockBuilderSplitNode(leftDock, ImGuiDir_Up, 0.45f, nullptr, &leftDock);
 
         ImGui::DockBuilderDockWindow("###devtools/tree", topLeftDock);
         ImGui::DockBuilderDockWindow("###devtools/settings", topLeftDock);
@@ -281,9 +282,13 @@ void DevTools::draw(GLRenderCtx* ctx) {
             m_reloadTheme = false;
         }
 
-        m_dockspaceID = ImGui::DockSpaceOverViewport(
-            0, nullptr, ImGuiDockNodeFlags_PassthruCentralNode
-        );
+        if (m_settings.GDInWindow) {
+            m_dockspaceID = ImGui::DockSpaceOverViewport(
+                0, nullptr, ImGuiDockNodeFlags_PassthruCentralNode
+            );
+        } else {
+            m_dockspaceID = ImGui::DockSpace(0, ImVec2(0, 0), ImGuiDockNodeFlags_PassthruCentralNode);
+        }
 
         ImGui::PushFont(m_defaultFont);
         this->drawPages();
@@ -293,10 +298,6 @@ void DevTools::draw(GLRenderCtx* ctx) {
         if (this->shouldUseGDWindow()) this->drawGD(ctx);
         ImGui::PopFont();
     }
-
-#ifdef GEODE_IS_WINDOWS
-    setMouseCursor();
-#endif
 }
 
 void DevTools::setupFonts() {
@@ -331,13 +332,6 @@ void DevTools::setupFonts() {
 }
 
 void DevTools::setup() {
-    if (m_setup) return;
-    m_setup = true;
-
-    IMGUI_CHECKVERSION();
-
-    ImGui::CreateContext();
-
     auto& io = ImGui::GetIO();
     io.FontGlobalScale = m_settings.fontScale;
     io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
@@ -347,7 +341,6 @@ void DevTools::setup() {
     io.ConfigWindowsResizeFromEdges = true;
 
     this->setupFonts();
-    this->setupPlatform();
 
 #ifdef GEODE_IS_MOBILE
     ImGui::GetStyle().ScrollbarSize = 60.f;
@@ -355,27 +348,14 @@ void DevTools::setup() {
     // ImGui::GetStyle().TabBarBorderSize = 60.f;
 #endif
     ImGui::GetStyle().ScrollbarSize = m_settings.scrollbarSize;
-}
 
-void DevTools::destroy() {
-    if (!m_setup) return;
-    this->show(false);
-    auto& io = ImGui::GetIO();
-    io.BackendPlatformUserData = nullptr;
-    m_fontTexture->release();
-    m_fontTexture = nullptr;
-
-    ImGui::DestroyContext();
-    m_setup = false;
     m_reloadTheme = true;
+    m_setup = true;
 }
 
 void DevTools::show(bool visible) {
     m_visible = visible;
-
-    auto& io = ImGui::GetIO();
-    io.WantCaptureMouse = visible;
-    io.WantCaptureKeyboard = visible;
+    ImGuiCocos::get().setVisible(visible);
 }
 
 void DevTools::toggle() {
@@ -392,7 +372,6 @@ void DevTools::sceneChanged() {
 
 bool DevTools::shouldUseGDWindow() const {
     return Mod::get()->getSettingValue<bool>("should-use-gd-window");
-
 }
 
 bool DevTools::usedAPI() {

@@ -68,6 +68,7 @@ protected:
     bool m_showModGraph = false;
     bool m_pauseGame = false;
     bool m_usedAPI = false;
+    bool m_skipMousePosHook = false;
     Settings m_settings;
     ImGuiID m_dockspaceID;
     ImFont* m_defaultFont  = nullptr;
@@ -85,7 +86,6 @@ protected:
     DragButton* m_dragButton = nullptr;
 
     void setupFonts();
-    void setupPlatform();
 
     void drawTree();
     void drawPrioTree();
@@ -115,7 +115,6 @@ protected:
     void drawPage(const char* name, void(DevTools::* fun)());
     void drawPages();
     void drawMemory();
-    void draw(GLRenderCtx* ctx);
 
     void newFrame();
     void renderDrawData(ImDrawData*);
@@ -155,11 +154,10 @@ public:
 
     void sceneChanged();
 
-    void render(GLRenderCtx* ctx);
+    void draw(GLRenderCtx* ctx);
 
     // setup ImGui & DevTools
     void setup();
-    void destroy();
 
     void show(bool visible);
     void toggle();
@@ -168,4 +166,8 @@ public:
 
     bool usedAPI();
     void setUsedAPI(bool used);
+
+    bool& skipMousePosHook() {
+        return m_skipMousePosHook;
+    }
 };
