@@ -14,34 +14,34 @@ jobs:
       matrix:
         config:
         - name: Windows
-          os: windows-latest
+          target: win
           
-        - name: macOS
-          os: macos-latest
+        - name: macOS m1
+          target: macm1
+
+        - name: macOS intel
+          target: macintel
 
         - name: iOS
-          os: macos-latest
-          target: iOS
+          target: ios
 
         - name: Android32
-          os: ubuntu-latest
-          target: Android32
+          target: android32
 
         - name: Android64
-          os: ubuntu-latest
-          target: Android64
+          target: android64
 
-    name: ${{ matrix.config.name }}
-    runs-on: ${{ matrix.config.os }}
+    name: Build ${{ matrix.config.name }}
+    runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v7
 
       - name: Build the mod
-        uses: geode-sdk/build-geode-mod@main
+        uses: geode-sdk/build-geode-mod-docker@v1
         with:
-          combine: true
           target: ${{ matrix.config.target }}
+          upload: true
       
   package:
     name: Package builds
@@ -49,10 +49,6 @@ jobs:
     needs: ['build']
 
     steps:
-      - uses: geode-sdk/build-geode-mod/combine@main
-        id: build
-
-      - uses: actions/upload-artifact@v7
+      - uses: geode-sdk/build-geode-mod-docker/merge@v1
         with:
-          name: Build Output
-          path: ${{ steps.build.outputs.build-output }}
+          upload: true
