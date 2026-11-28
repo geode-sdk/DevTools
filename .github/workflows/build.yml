@@ -42,6 +42,8 @@ jobs:
         with:
           target: ${{ matrix.config.target }}
           upload: true
+          # only save cache for main branch, and no pull requests either
+          save-action-cache: ${{ github.ref_name == github.event.repository.default_branch }}
       
   package:
     name: Package builds
