@@ -69,6 +69,22 @@ class $modify(CCMouseDispatcher) {
         return true;
     }
 };
+#else
+// use ScrollWheelEvent otherwise
+$on_mod(Loaded) {
+    ScrollWheelEvent().listen([](float x, float y) {
+        if (!DevTools::get()->isSetup()) return ListenerResult::Propagate;
+
+        auto& io = ImGui::GetIO();
+        io.AddMouseWheelEvent(x / SCROLL_SENSITIVITY, -y / SCROLL_SENSITIVITY);
+
+        if (!io.WantCaptureMouse || shouldPassEventsToGDButTransformed()) {
+            return ListenerResult::Propagate;
+        }
+
+        return ListenerResult::Stop;
+    }).leak();
+}
 #endif
 
 class $modify(CCTouchDispatcher) {
